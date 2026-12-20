@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ساحة — ساحة نقاش مفتوحة · Eng Amer Karim · AK125</title>
-<meta name="description" content="ساحة: ساحة نقاش مفتوحة. منصة عربية أصلية من 30 منصة بناها Eng Amer Karim (AK125).">
+<meta name="description" content="ساحة: ساحة نقاش مفتوحة. منصة عربية أصلية من 30 منصة بناها Eng Amer Karim (AK125) — بتوثيق كامل وصفحة بيانات.">
 <meta name="theme-color" content="#0f172a">
 <meta property="og:title" content="ساحة — ساحة نقاش مفتوحة">
 <meta property="og:description" content="منصة عربية أصلية من مشروع عامر كريم · AK125">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Eng Amer Karim", "alternateName": "عامر كريم", "identifier": "AK125", "url": "https://eng-amer-karim.vercel.app/", "jobTitle": "Engineer", "sameAs": ["https://eng-amer-karim.vercel.app/", "https://github.com/amerkarim114-hab"]}</script>
-<style>
-:root{--bg:#0f172a;--card:#1a2337;--ink:#e6edf7;--muted:#93a4bd;--accent:#f59e0b;--accent2:#38bdf8;--line:color-mix(in srgb,#e6edf7 14%,transparent);--r:12px;--font:'Cairo',system-ui,sans-serif}
+<style>:root{--bg:#0f172a;--card:#1a2337;--ink:#e6edf7;--muted:#93a4bd;--accent:#f59e0b;--accent2:#38bdf8;--line:color-mix(in srgb,#e6edf7 14%,transparent);--r:12px;--font:'Cairo',system-ui,sans-serif}
 
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -78,13 +77,20 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:18px;text-align:
 .toast span{background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s}
 .toast span.on{opacity:1}
 @media(max-width:720px){.chat{grid-template-columns:1fr}.rooms{display:flex;overflow:auto;gap:6px}.rooms button{white-space:nowrap;width:auto}}
+
+table.doc{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 14px}
+table.doc th,table.doc td{border:1px solid var(--line);padding:7px 9px;text-align:start;vertical-align:top}
+table.doc th{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+details{border:1px solid var(--line);border-radius:calc(var(--r)*.6);padding:8px 12px;margin:7px 0}
+details summary{cursor:pointer;font-weight:700}
+h3{margin:18px 0 6px;font-size:16px}
+code{background:color-mix(in srgb,var(--ink) 10%,transparent);padding:1px 5px;border-radius:4px;font-size:12.5px}
 </style>
 </head>
 <body class="pat-grid">
 <header><div class="hbar">
   <div class="logo">س</div>
-  <div class="brand">ساحة<small>ساحة نقاش مفتوحة · AK125</small></div>
-    <nav><button class="on">الساحة</button><button>المواضيع</button></nav>
+  <div class="brand">ساحة<small>ساحة نقاش مفتوحة · AK125</small></div><nav><button class="on">الساحة</button><button>المواضيع</button><button onclick="location.hash='docs'">التوثيق</button></nav>
 </div></header>
 <main id="app"></main>
 <footer>Eng Amer Karim · AK125 — <a href="https://eng-amer-karim.vercel.app/" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></footer>
@@ -94,23 +100,67 @@ const API="https://unvlvlwsoxzueycbmqfa.supabase.co/rest/v1", KEY="sb_publishabl
 const P={"id": "saha", "name": "ساحة", "tag": "ساحة نقاش مفتوحة", "variant": "board", "labels": {"compose": "اطرح موضوع للنقاش...", "home": "الساحة", "discover": "المواضيع", "empty": "الساحة فاضية. اطرح أول موضوع.", "cta": "اطرح"}};
 const H={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
 const SKEY="ak30_"+P.id+"_user";
+const LIMITS={handle:[3,20],name:[0,40],pass:[4,64],post:[1,500],comment:[1,300],msg:[1,1000],rateMs:5000,hourly:20};
 let ME=JSON.parse(localStorage.getItem(SKEY)||"null");
-let STATE={posts:[],likes:[],comments:[],follows:[],room:"العامة",view:"home"};
+let STATE={posts:[],likes:[],comments:[],follows:[],msgs:[],room:"العامة"};
+let LASTPOST=0;
 
 function $(s,r){return (r||document).querySelector(s)}
 function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
-function toast(m){let t=$("#toast span");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)}
+function toast(m){let t=$("#toast span");if(!t)return;t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)}
 function when(ts){const d=new Date(ts);const diff=(Date.now()-d.getTime())/60000;if(diff<1)return "الآن";if(diff<60)return Math.floor(diff)+" د";if(diff<1440)return Math.floor(diff/60)+" س";return d.toLocaleDateString("ar-EG")}
 
-async function rpc(fn,body){const r=await fetch(API+"/rpc/"+fn,{method:"POST",headers:H,body:JSON.stringify(body)});return r.json()}
-async function sel(q){const r=await fetch(API+"/"+q,{headers:H});const j=await r.json();return Array.isArray(j)?j:[]}
-async function ins(t,row){const r=await fetch(API+"/"+t,{method:"POST",headers:Object.assign({},H,{"Prefer":"return=representation"}),body:JSON.stringify(row)});const j=await r.json();return j}
-async function del(q){await fetch(API+"/"+q,{method:"DELETE",headers:H})}
+/* ---------- validation ---------- */
+function vHandle(h){
+  h=(h||"").trim().toLowerCase();
+  if(!h) return {ok:false,msg:"اكتب اسم المستخدم الأول"};
+  if(h.length<LIMITS.handle[0]) return {ok:false,msg:"الاسم قصير: لازم "+LIMITS.handle[0]+" حروف على الأقل"};
+  if(h.length>LIMITS.handle[1]) return {ok:false,msg:"الاسم طويل: الحد "+LIMITS.handle[1]+" حرف"};
+  if(!/^[a-z0-9_]+$/.test(h)) return {ok:false,msg:"الاسم بحروف إنجليزي صغيرة وأرقام و_ بس"};
+  return {ok:true,val:h};
+}
+function vPass(p){
+  p=p||"";
+  if(p.length<LIMITS.pass[0]) return {ok:false,msg:"كلمة السر قصيرة: لازم "+LIMITS.pass[0]+" حروف على الأقل"};
+  if(p.length>LIMITS.pass[1]) return {ok:false,msg:"كلمة السر طويلة: الحد "+LIMITS.pass[1]+" حرف"};
+  return {ok:true,val:p};
+}
+function vName(n){
+  n=(n||"").trim();
+  if(n.length>LIMITS.name[1]) return {ok:false,msg:"الاسم الظاهر طويل: الحد "+LIMITS.name[1]+" حرف"};
+  return {ok:true,val:n};
+}
+function vBody(t,kind){
+  t=(t||"").trim();
+  const lim=LIMITS[kind]||LIMITS.post;
+  if(!t) return {ok:false,msg:"فاضي — اكتب حاجة الأول"};
+  if(t.length>lim[1]) return {ok:false,msg:"طويل جدًا: الحد "+lim[1]+" حرف (عندك "+t.length+")"};
+  const uniq=new Set(t.replace(/\s/g,"")).size;
+  if(t.length>12 && uniq/Math.max(1,t.replace(/\s/g,"").length)<0.15) return {ok:false,msg:"النص ده تكرار — اكتب حاجة مفهومة"};
+  return {ok:true,val:t};
+}
+function rateOk(){
+  const now=Date.now();
+  if(now-LASTPOST<LIMITS.rateMs) return {ok:false,msg:"استنى "+(Math.ceil((LIMITS.rateMs-(now-LASTPOST))/1000))+" ثانية قبل ما تنشر تاني"};
+  LASTPOST=now; return {ok:true};
+}
+async function api(url,opt){
+  try{
+    const r=await fetch(url,opt);
+    if(!r.ok&&r.status>=500) throw new Error("server");
+    return await r.json();
+  }catch(e){ const err=new Error("net"); err.net=true; throw err; }
+}
+async function rpc(fn,body){return await api(API+"/rpc/"+fn,{method:"POST",headers:H,body:JSON.stringify(body)})}
+async function sel(q){const j=await api(API+"/"+q,{headers:H});return Array.isArray(j)?j:[]}
+async function ins(t,row){return await api(API+"/"+t,{method:"POST",headers:Object.assign({},H,{"Prefer":"return=representation"}),body:JSON.stringify(row)})}
+async function del(q){await api(API+"/"+q,{method:"DELETE",headers:H})}
 async function sha(s){const b=new TextEncoder().encode(s);const d=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function passFor(handle,pw){return await sha(P.id+":"+handle.toLowerCase()+":"+pw)}
 
 function setUser(u){ME=u;localStorage.setItem(SKEY,JSON.stringify(u));render()}
+function netErr(){return "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني"}
 
 async function load(){
   STATE.posts=await sel("sp_posts?platform=eq."+P.id+"&select=*&order=id.desc&limit=60");
@@ -124,39 +174,83 @@ async function loadRoom(){
 }
 
 async function createPost(body){
-  if(!ME){toast("سجّل دخول الأول");return null}
-  if(!body.trim())return null;
-  const r=await ins("sp_posts",{platform:P.id,handle:ME.handle,body:body.trim()});
-  return r;
+  if(!ME) return {ok:false,msg:"سجّل دخول الأول"};
+  const v=vBody(body,"post"); if(!v.ok) return v;
+  const r=rateOk(); if(!r.ok) return r;
+  const last=STATE.posts.find(p=>p.handle===ME.handle&&p.body===v.val);
+  if(last && (Date.now()-new Date(last.created_at).getTime())<60000) return {ok:false,msg:"نشرت نفس الكلام دلوقتي — جرّب حاجة تانية"};
+  const mine=STATE.posts.filter(p=>p.handle===ME.handle&&(Date.now()-new Date(p.created_at).getTime())<3600000);
+  if(mine.length>=LIMITS.hourly) return {ok:false,msg:"وصلت حد النشر في الساعة ("+LIMITS.hourly+") — جرّب بعد شوية"};
+  try{ const rows=await ins("sp_posts",{platform:P.id,handle:ME.handle,body:v.val}); return {ok:true,rows} }
+  catch(e){ return {ok:false,msg:netErr()} }
 }
 async function toggleLike(postId){
-  if(!ME){toast("سجّل دخول الأول");return}
+  if(!ME) return {ok:false,msg:"سجّل دخول الأول"};
   const has=STATE.likes.some(l=>Number(l.post_id)===Number(postId)&&l.handle===ME.handle);
-  if(has){await del("sp_likes?platform=eq."+P.id+"&post_id=eq."+postId+"&handle=eq."+encodeURIComponent(ME.handle));STATE.likes=STATE.likes.filter(l=>!(Number(l.post_id)===Number(postId)&&l.handle===ME.handle))}
-  else{await ins("sp_likes",{platform:P.id,post_id:postId,handle:ME.handle});STATE.likes.push({post_id:postId,handle:ME.handle})}
-  render()
+  try{
+    if(has){await del("sp_likes?platform=eq."+P.id+"&post_id=eq."+postId+"&handle=eq."+encodeURIComponent(ME.handle));STATE.likes=STATE.likes.filter(l=>!(Number(l.post_id)===Number(postId)&&l.handle===ME.handle))}
+    else{await ins("sp_likes",{platform:P.id,post_id:postId,handle:ME.handle});STATE.likes.push({post_id:postId,handle:ME.handle})}
+    return {ok:true};
+  }catch(e){return {ok:false,msg:netErr()}}
 }
 async function addComment(postId,body){
-  if(!ME){toast("سجّل دخول الأول");return}
-  if(!body.trim())return;
-  const r=await ins("sp_comments",{platform:P.id,post_id:postId,handle:ME.handle,body:body.trim()});
-  if(Array.isArray(r)&&r[0])STATE.comments.push(r[0]);
-  render()
+  if(!ME) return {ok:false,msg:"سجّل دخول الأول"};
+  const v=vBody(body,"comment"); if(!v.ok) return v;
+  try{ const r=await ins("sp_comments",{platform:P.id,post_id:postId,handle:ME.handle,body:v.val}); if(Array.isArray(r)&&r[0])STATE.comments.push(r[0]); return {ok:true} }
+  catch(e){ return {ok:false,msg:netErr()} }
 }
 async function toggleFollow(handle){
-  if(!ME){toast("سجّل دخول الأول");return}
-  if(handle===ME.handle)return;
+  if(!ME) return {ok:false,msg:"سجّل دخول الأول"};
+  if(handle===ME.handle) return {ok:false,msg:"مش ممكن تتابع نفسك"};
   const has=STATE.follows.some(f=>f.follower===ME.handle&&f.following===handle);
-  if(has){await del("sp_follows?platform=eq."+P.id+"&follower=eq."+encodeURIComponent(ME.handle)+"&following=eq."+encodeURIComponent(handle));STATE.follows=STATE.follows.filter(f=>!(f.follower===ME.handle&&f.following===handle))}
-  else{await ins("sp_follows",{platform:P.id,follower:ME.handle,following:handle});STATE.follows.push({follower:ME.handle,following:handle})}
-  render()
+  try{
+    if(has){await del("sp_follows?platform=eq."+P.id+"&follower=eq."+encodeURIComponent(ME.handle)+"&following=eq."+encodeURIComponent(handle));STATE.follows=STATE.follows.filter(f=>!(f.follower===ME.handle&&f.following===handle))}
+    else{await ins("sp_follows",{platform:P.id,follower:ME.handle,following:handle});STATE.follows.push({follower:ME.handle,following:handle})}
+    return {ok:true};
+  }catch(e){return {ok:false,msg:netErr()}}
 }
 async function sendMessage(body){
-  if(!ME){toast("سجّل دخول الأول");return null}
-  if(!body.trim())return null;
-  const r=await ins("sp_messages",{platform:P.id,room:STATE.room,handle:ME.handle,body:body.trim()});
-  if(Array.isArray(r)&&r[0])STATE.msgs.push(r[0]);
-  return r;
+  if(!ME) return {ok:false,msg:"سجّل دخول الأول"};
+  const v=vBody(body,"msg"); if(!v.ok) return v;
+  try{ const r=await ins("sp_messages",{platform:P.id,room:STATE.room,handle:ME.handle,body:v.val}); if(Array.isArray(r)&&r[0])STATE.msgs.push(r[0]); return {ok:true} }
+  catch(e){ return {ok:false,msg:netErr()} }
+}
+
+/* ---------- docs page ---------- */
+const SCHEMA=[
+ ["sp_users","platform, handle, name, bio, created_at","المستخدمين الظاهرين. المفتاح: (platform, handle)"],
+ ["sp_secrets","platform, handle, pass_hash, created_at","بصمات كلمات السر بس (SHA-256). مقفول بالكامل — مفيش قراءة بالمفتاح العام"],
+ ["sp_posts","id, platform, handle, body, created_at","البوستات. id تسلسلي، platform بيفصل المنصات"],
+ ["sp_likes","id, platform, post_id, handle, created_at","اللايكات. فريد: (platform, post_id, handle) — لايك واحد لكل مستخدم"],
+ ["sp_comments","id, platform, post_id, handle, body, created_at","التعليقات، مرتبطة بـ post_id"],
+ ["sp_follows","id, platform, follower, following, created_at","المتابعة. فريد: (platform, follower, following)"],
+ ["sp_messages","id, platform, room, handle, body, created_at","رسايل الغرف في منصات المحادثة"]
+];
+function docsView(){
+  const used = P.variant==="chat" ? ["sp_users","sp_secrets","sp_messages","sp_follows"] : ["sp_users","sp_secrets","sp_posts","sp_likes","sp_comments","sp_follows"];
+  const rows=SCHEMA.filter(s=>used.includes(s[0])).map(s=>'<tr><td><b>'+s[0]+'</b></td><td dir="ltr" style="text-align:left">'+esc(s[1])+'</td><td>'+s[2]+'</td></tr>').join("");
+  const faq=[
+   ["إزاي بتتخزن البيانات؟","كل حاجة في جداول Supabase مشتركة، وكل صف فيه عمود platform بيفصل بيانات المنصة دي عن باقي الـ30."],
+   ["كلمة السر بتتخزن إزاي؟","بتتحول SHA-256 مع اسم المنصة واسم المستخدم قبل ما تتبعت. السيرفر بيخزن البصمة بس، ومفيش أي طريقة تقراها."],
+   ["مين يقدر يقرا البوستات؟","البوستات والتعليقات واللايكات عامة للقراءة (زي أي شبكة اجتماعية). جدول sp_secrets مقفول تمامًا."],
+   ["إيه حدود الاستخدام؟","الاسم 3-20 حرف، كلمة السر 4-64، البوست 500 حرف، التعليق 300، الرسالة 1000، بوست كل 5 ثواني وبحد أقصى 20 في الساعة."],
+   ["الموقع بيحفظ جلستي؟","أيوة، اسم المستخدم بس في المتصفح (localStorage) عشان تفضل داخل. كلمة السر مش بتتحفظ."]
+  ].map(f=>'<details><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>').join("");
+  return '<div class="card"><h2 style="margin-top:0">التوثيق — '+P.name+'</h2>'+
+   '<p class="muted">صفحة توثيق كاملة: الفكرة، الأقسام، نموذج البيانات، الصلاحيات، الحدود، وأسئلة شائعة.</p>'+
+   '<h3>الفكرة</h3><p>'+P.name+' منصة عربية أصلية («'+P.tag+'») — واحدة من 30 منصة بناها Eng Amer Karim. الفكرة: مساحة بسيطة للنشر والتفاعل، ببيانات على السيرفر مش في المتصفح.</p>'+
+   '<h3>الأقسام</h3><ul><li><b>'+P.labels.home+'</b> — '+P.labels.compose+'</li><li><b>'+P.labels.discover+'</b> — استكشاف المحتوى</li><li><b>التوثيق</b> — الصفحة دي</li></ul>'+
+   '<h3>نموذج البيانات</h3><table class="doc"><thead><tr><th>الجدول</th><th>الأعمدة</th><th>الوصف</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<p class="muted">العلاقات: sp_posts.id ← sp_likes.post_id و sp_comments.post_id. كل الجداول مفصولة بعمود platform = \''+P.id+'\'.</p>'+
+   '<h3>الصلاحيات</h3><ul><li>قراءة عامة: sp_users (من غير كلمات السر), sp_posts, sp_likes, sp_comments, sp_follows, sp_messages.</li>'+
+   '<li>إدخال مسموح للمستخدم المجهول (anon) — المنصة مش بتستخدم حسابات Supabase Auth.</li>'+
+   '<li>sp_secrets: RLS مفعّل بدون أي policy → مفيش قراءة أو كتابة إلا من خلال دوال <code>sp_signup</code> / <code>sp_login</code> (SECURITY DEFINER).</li></ul>'+
+   '<h3>حدود الاستخدام</h3><table class="doc"><thead><tr><th>الحقل</th><th>الحد</th></tr></thead><tbody>'+
+   '<tr><td>اسم المستخدم</td><td dir="ltr">3-20 · a-z 0-9 _</td></tr><tr><td>كلمة السر</td><td dir="ltr">4-64</td></tr>'+
+   '<tr><td>البوست</td><td dir="ltr">1-500 حرف</td></tr><tr><td>التعليق</td><td dir="ltr">1-300</td></tr>'+
+   '<tr><td>الرسالة</td><td dir="ltr">1-1000</td></tr><tr><td>المعدل</td><td>بوست كل 5 ثواني · 20/ساعة</td></tr></tbody></table>'+
+   '<h3>أسئلة شائعة</h3>'+faq+
+   '<p class="muted">Eng Amer Karim · AK125 — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p></div>';
 }
 
 /* ---------- views ---------- */
@@ -169,23 +263,21 @@ function postCard(p){
     '<div class="body">'+esc(p.body)+'</div>'+
     '<div class="acts"><button data-like="'+p.id+'" class="'+(mine?"liked":"")+'">'+(mine?"♥":"♡")+' '+likes.length+'</button>'+
     '<span>💬 '+cs.length+'</span>'+
-    (p.handle!==(ME&&ME.handle)?'<button data-follow="'+esc(p.handle)+'">'+((ME&&STATE.follows.some(f=>f.follower===ME.handle&&f.following===p.handle))?"متابع":"متابعة")+'</button>':'')+
-    '</div>';
+    (p.handle!==(ME&&ME.handle)?'<button data-follow="'+esc(p.handle)+'">'+((ME&&STATE.follows.some(f=>f.follower===ME.handle&&f.following===p.handle))?"متابع":"متابعة")+'</button>':'')+'</div>';
   if(cs.length){const c=el("div","comments");cs.slice(-4).forEach(x=>{c.appendChild(el("div","",'<b>@'+esc(x.handle)+'</b> '+esc(x.body)))});w.appendChild(c)}
-  if(ME){const f=el("div","cform");f.innerHTML='<input placeholder="اكتب تعليق..."><button class="ghost">تعليق</button>';
-    f.querySelector("button").onclick=async()=>{const i=f.querySelector("input");await addComment(p.id,i.value);i.value=""};
+  if(ME){const f=el("div","cform");f.innerHTML='<input maxlength="300" placeholder="اكتب تعليق..."><button class="ghost">تعليق</button>';
+    f.querySelector("button").onclick=async()=>{const i=f.querySelector("input");const r=await addComment(p.id,i.value);if(!r.ok){toast(r.msg);return}i.value="";render()};
     f.querySelector("input").onkeydown=e=>{if(e.key==="Enter")f.querySelector("button").click()};
     w.appendChild(f)}
   return w
 }
+function emptyNote(host){host.appendChild(el("div","card muted",P.labels.empty))}
 function renderFeed(host){
-  if(!STATE.posts.length){host.appendChild(el("div","card muted",P.labels.empty));return}
-  const box=el("div","card");
-  STATE.posts.forEach(p=>box.appendChild(postCard(p)));
-  host.appendChild(box)
+  if(!STATE.posts.length)return emptyNote(host);
+  const box=el("div","card");STATE.posts.forEach(p=>box.appendChild(postCard(p)));host.appendChild(box)
 }
 function renderGrid(host){
-  if(!STATE.posts.length){host.appendChild(el("div","card muted",P.labels.empty));return}
+  if(!STATE.posts.length)return emptyNote(host);
   const g=el("div","grid");
   STATE.posts.forEach(p=>{
     const likes=STATE.likes.filter(l=>Number(l.post_id)===Number(p.id));
@@ -195,23 +287,21 @@ function renderGrid(host){
       '<div class="body" style="font-size:14.5px;margin:6px 0">'+esc(p.body)+'</div>'+
       '<div class="acts"><button data-like="'+p.id+'">'+(likes.some(l=>ME&&l.handle===ME.handle)?"♥":"♡")+' '+likes.length+'</button>'+
       '<span>💬 '+STATE.comments.filter(c=>Number(c.post_id)===Number(p.id)).length+'</span></div></div>';
-    g.appendChild(t)
-  });
+    g.appendChild(t)});
   host.appendChild(g)
 }
 function renderStories(host){
-  if(!STATE.posts.length){host.appendChild(el("div","card muted",P.labels.empty));return}
+  if(!STATE.posts.length)return emptyNote(host);
   STATE.posts.forEach(p=>{
     const s=el("div","story");
     s.innerHTML='<div class="row spread"><b>@'+esc(p.handle)+'</b><span class="muted">'+when(p.created_at)+'</span></div>'+
       '<div class="body" style="margin:12px 0">'+esc(p.body)+'</div>'+
       '<div class="acts"><button data-like="'+p.id+'">♡ '+STATE.likes.filter(l=>Number(l.post_id)===Number(p.id)).length+'</button>'+
       '<span>💬 '+STATE.comments.filter(c=>Number(c.post_id)===Number(p.id)).length+'</span></div>';
-    host.appendChild(s)
-  })
+    host.appendChild(s)})
 }
 function renderBoard(host){
-  if(!STATE.posts.length){host.appendChild(el("div","card muted",P.labels.empty));return}
+  if(!STATE.posts.length)return emptyNote(host);
   const box=el("div","card");
   STATE.posts.forEach(p=>{
     const cs=STATE.comments.filter(c=>Number(c.post_id)===Number(p.id));
@@ -220,11 +310,10 @@ function renderBoard(host){
       (cs.length?'<div class="comments">'+cs.slice(-3).map(c=>'<div><b>@'+esc(c.handle)+'</b> '+esc(c.body)+'</div>').join("")+'</div>':"")+
       '<div class="acts"><button data-like="'+p.id+'">♡ '+STATE.likes.filter(l=>Number(l.post_id)===Number(p.id)).length+'</button>'+
       (p.handle!==(ME&&ME.handle)?'<button data-follow="'+esc(p.handle)+'">'+((ME&&STATE.follows.some(f=>f.follower===ME.handle&&f.following===p.handle))?"متابع":"متابعة")+'</button>':"")+'</div>';
-    if(ME){const f=el("div","cform");f.innerHTML='<input placeholder="اكتب إجابتك..."><button class="ghost">أجب</button>';
-      f.querySelector("button").onclick=async()=>{await addComment(p.id,f.querySelector("input").value);f.querySelector("input").value=""};
+    if(ME){const f=el("div","cform");f.innerHTML='<input maxlength="300" placeholder="اكتب إجابتك..."><button class="ghost">أجب</button>';
+      f.querySelector("button").onclick=async()=>{const i=f.querySelector("input");const r=await addComment(p.id,i.value);if(!r.ok){toast(r.msg);return}i.value="";render()};
       w.appendChild(f)}
-    box.appendChild(w)
-  });
+    box.appendChild(w)});
   host.appendChild(box)
 }
 function renderChat(host){
@@ -234,11 +323,11 @@ function renderChat(host){
   rooms.forEach(x=>{const b=el("button",x===STATE.room?"on":"",x);b.onclick=async()=>{STATE.room=x;await loadRoom();render()};r.appendChild(b)});
   const main=el("div","card");
   const msgs=el("div","msgs");
-  (STATE.msgs||[]).forEach(m=>{const b=el("div","bubble"+(ME&&m.handle===ME.handle?" me":""),'<span class="who">@'+esc(m.handle)+'</span>'+esc(m.body));msgs.appendChild(b)});
+  (STATE.msgs||[]).forEach(m=>{msgs.appendChild(el("div","bubble"+(ME&&m.handle===ME.handle?" me":""),'<span class="who">@'+esc(m.handle)+'</span>'+esc(m.body)))});
   if(!(STATE.msgs||[]).length)msgs.appendChild(el("div","muted",P.labels.empty));
   main.appendChild(msgs);
-  if(ME){const f=el("div","cform");f.innerHTML='<input placeholder="'+P.labels.compose+'"><button class="primary">'+P.labels.cta+'</button>';
-    const send=async()=>{const i=f.querySelector("input");if(!i.value.trim())return;await sendMessage(i.value);i.value="";render()};
+  if(ME){const f=el("div","cform");f.innerHTML='<input maxlength="1000" placeholder="'+P.labels.compose+'"><button class="primary">'+P.labels.cta+'</button>';
+    const send=async()=>{const i=f.querySelector("input");const r=await sendMessage(i.value);if(!r.ok){toast(r.msg);return}i.value="";render()};
     f.querySelector("button").onclick=send;f.querySelector("input").onkeydown=e=>{if(e.key==="Enter")send()};
     main.appendChild(f)}
   c.appendChild(r);c.appendChild(main);host.appendChild(c)
@@ -246,19 +335,30 @@ function renderChat(host){
 
 function render(){
   const root=$("#app");root.innerHTML="";
-  if(!ME){renderAuth(root);return}
-  const head=el("div","wrap");
-  head.appendChild(el("div","row spread","<div><b>@"+esc(ME.handle)+"</b><div class='muted'>"+esc(ME.name||"")+"</div></div>"));
-  const out=el("button","ghost","خروج");out.onclick=()=>{localStorage.removeItem(SKEY);ME=null;render()};
-  head.firstChild.appendChild(out);
-  root.appendChild(head);
-
+  const docs=location.hash==="#docs";
+  if(!ME&&!docs){renderAuth(root);return}
+  if(ME){
+    const head=el("div","wrap");
+    head.appendChild(el("div","row spread","<div><b>@"+esc(ME.handle)+"</b><div class='muted'>"+esc(ME.name||"")+"</div></div>"));
+    const box=head.firstChild;
+    const d=el("button","ghost","التوثيق");d.onclick=()=>{location.hash="docs";render()};
+    const out=el("button","ghost","خروج");out.onclick=()=>{localStorage.removeItem(SKEY);ME=null;location.hash="";render()};
+    box.appendChild(d);box.appendChild(out);
+    root.appendChild(head);
+  }
+  if(docs){const w=el("div","wrap");w.innerHTML=docsView();root.appendChild(w);return}
   const w=el("div","wrap");
   if(P.variant!=="chat"){
     const comp=el("div","card");
-    comp.innerHTML='<textarea placeholder="'+P.labels.compose+'"></textarea><div class="row spread" style="margin-top:10px"><span class="muted">'+P.tag+'</span><button class="primary">'+P.labels.cta+'</button></div>';
-    comp.querySelector("button").onclick=async()=>{const t=comp.querySelector("textarea");const r=await createPost(t.value);if(r){t.value="";await load();render()}};
-    w.appendChild(comp)
+    comp.innerHTML='<textarea maxlength="500" placeholder="'+P.labels.compose+'"></textarea><div class="row spread" style="margin-top:10px"><span class="muted">'+P.tag+' · <span id="cnt">0</span>/500</span><button class="primary">'+P.labels.cta+'</button></div>';
+    const ta=comp.querySelector("textarea"),cnt=comp.querySelector("#cnt");
+    ta.oninput=()=>{cnt.textContent=ta.value.length};
+    comp.querySelector("button").onclick=async()=>{
+      const r=await createPost(ta.value);
+      if(!r.ok){toast(r.msg);return}
+      ta.value="";cnt.textContent="0";await load();render();
+    };
+    w.appendChild(comp);
   }
   if(P.variant==="feed")renderFeed(w);
   else if(P.variant==="grid")renderGrid(w);
@@ -266,51 +366,55 @@ function render(){
   else if(P.variant==="board")renderBoard(w);
   else if(P.variant==="chat")renderChat(w);
   root.appendChild(w);
-
   const about=el("div","wrap");
   about.appendChild(el("div","card about",
     '<div class="row spread"><b>عن عامر كريم</b><span class="ak">AK125</span></div>'+
     '<p>المنصة دي واحدة من 30 منصة اجتماعية بناها <a href="'+HUB+'" target="_blank" rel="noopener">عامر كريم</a> — مهندس، بيبني أدوات ومواقع عربية بتفاصيل كاملة من الصفر. كل منصة باسم وتصميم أصلي، وبياناتها محفوظة على السيرفر.</p>'+
-    '<p class="muted">Eng Amer Karim · AK125 — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p>'));
+    '<p class="muted"><a href="#docs" id="docslink">التوثيق الكامل</a> · Eng Amer Karim · AK125 — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p>'));
   root.appendChild(about);
-
-  root.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{await toggleLike(Number(b.getAttribute("data-like")))});
-  root.querySelectorAll("[data-follow]").forEach(b=>b.onclick=async()=>{await toggleFollow(b.getAttribute("data-follow"))});
+  const dl=$("#docslink"); if(dl) dl.onclick=(e)=>{e.preventDefault();location.hash="docs";render()};
+  root.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{const r=await toggleLike(Number(b.getAttribute("data-like")));if(!r.ok){toast(r.msg);return}render()});
+  root.querySelectorAll("[data-follow]").forEach(b=>b.onclick=async()=>{const r=await toggleFollow(b.getAttribute("data-follow"));if(!r.ok){toast(r.msg);return}render()});
 }
 
 function renderAuth(root){
   const box=el("div","wrap auth");
   box.innerHTML='<div class="card"><div class="row"><div class="logo">'+P.name.slice(0,1)+'</div><div><div class="brand">'+P.name+'<small>'+P.tag+'</small></div></div></div>'+
     '<div class="tabs"><button class="on" data-t="in">دخول</button><button data-t="up">حساب جديد</button></div>'+
-    '<input id="h" placeholder="اسم المستخدم (حروف إنجليزي أو أرقام)">'+
-    '<input id="n" placeholder="الاسم اللي يظهر" style="display:none">'+
-    '<input id="p" type="password" placeholder="كلمة السر">'+
+    '<input id="h" maxlength="20" placeholder="اسم المستخدم (a-z 0-9 _)">'+
+    '<input id="n" maxlength="40" placeholder="الاسم اللي يظهر" style="display:none">'+
+    '<input id="p" type="password" maxlength="64" placeholder="كلمة السر (4 حروف على الأقل)">'+
     '<button class="primary" id="go" style="width:100%;margin-top:8px">دخول</button>'+
-    '<p class="muted" id="msg" style="min-height:20px"></p></div>'+
+    '<p class="muted" id="msg" style="min-height:22px"></p>'+
+    '<p class="muted"><a href="#docs" id="docslink2">التوثيق</a></p></div>'+
     '<div class="card about"><b>عن عامر كريم</b> <span class="ak">AK125</span><p>منصة من 30 منصة بناها <a href="'+HUB+'" target="_blank" rel="noopener">Eng Amer Karim</a>.</p></div>';
   let mode="in";
   box.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
     mode=b.getAttribute("data-t");box.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
     box.querySelector("#n").style.display=mode==="up"?"":"none";box.querySelector("#go").textContent=mode==="up"?"إنشاء الحساب":"دخول"});
+  const dl=box.querySelector("#docslink2"); if(dl) dl.onclick=(e)=>{e.preventDefault();location.hash="docs";render()};
   box.querySelector("#go").onclick=async()=>{
-    const h=box.querySelector("#h").value.trim().toLowerCase(),n=box.querySelector("#n").value.trim(),p=box.querySelector("#p").value;
     const msg=box.querySelector("#msg");
-    if(!/^[a-z0-9_]{3,20}$/.test(h)){msg.textContent="الاسم: 3-20 حرف إنجليزي/رقم/_";return}
-    if(p.length<4){msg.textContent="كلمة السر 4 حروف على الأقل";return}
+    const h=vHandle(box.querySelector("#h").value); if(!h.ok){msg.textContent=h.msg;return}
+    const p=vPass(box.querySelector("#p").value); if(!p.ok){msg.textContent=p.msg;return}
+    const n=vName(box.querySelector("#n").value); if(!n.ok){msg.textContent=n.msg;return}
     msg.textContent="لحظة...";
-    const ph=await passFor(h,p);
-    let r;
-    if(mode==="up"){r=await rpc("sp_signup",{p_platform:P.id,p_handle:h,p_pass_hash:ph,p_name:n||h})}
-    else{r=await rpc("sp_login",{p_platform:P.id,p_handle:h,p_pass_hash:ph})}
-    if(r&&r.user){setUser(r.user);load().then(render)}
-    else if(r&&r.error==="taken"){msg.textContent="الاسم محجوز — جرّب تدخل أو اسم تاني"}
-    else if(r&&r.error==="bad_credentials"){msg.textContent="الاسم أو كلمة السر غلط"}
-    else{msg.textContent="حصلت مشكلة، جرّب تاني"}
+    try{
+      const ph=await passFor(h.val,p.val);
+      let r;
+      if(mode==="up"){r=await rpc("sp_signup",{p_platform:P.id,p_handle:h.val,p_pass_hash:ph,p_name:n.val||h.val})}
+      else{r=await rpc("sp_login",{p_platform:P.id,p_handle:h.val,p_pass_hash:ph})}
+      if(r&&r.user){setUser(r.user);load().then(render)}
+      else if(r&&r.error==="taken"){msg.textContent="الاسم محجوز — جرّب تدخل أو اسم تاني"}
+      else if(r&&r.error==="bad_credentials"){msg.textContent="الاسم أو كلمة السر غلط"}
+      else if(r&&r.error==="handle_short"){msg.textContent="الاسم قصير: 3 حروف على الأقل"}
+      else{msg.textContent="حصلت مشكلة، جرّب تاني"}
+    }catch(e){msg.textContent=netErr()}
   };
   root.appendChild(box)
 }
 
-/* ---------- self test (real browser, real network) ---------- */
+/* ---------- tests (real browser, real network) ---------- */
 window.__selfTest=async function(){
   const out={platform:P.id,variant:P.variant};
   try{
@@ -322,15 +426,14 @@ window.__selfTest=async function(){
     setUser(r.user); await load();
     const stamp="اختبار "+Date.now();
     if(P.variant==="chat"){
-      await sendMessage(stamp);
+      const s=await sendMessage(stamp); out.created=!!s.ok;
       const rows=await sel("sp_messages?platform=eq."+P.id+"&select=body&order=id.desc&limit=5");
       out.posted=rows.some(x=>x.body===stamp);
     }else{
-      const created=await createPost(stamp);
-      out.created=Array.isArray(created)&&created.length>0;
+      const c=await createPost(stamp); out.created=!!c.ok;
       const rows=await sel("sp_posts?platform=eq."+P.id+"&select=body,id&order=id.desc&limit=5");
       out.posted=rows.some(x=>x.body===stamp);
-      const pid=(created&&created[0]&&created[0].id)||(rows[0]&&rows[0].id);
+      const pid=(c.rows&&c.rows[0]&&c.rows[0].id)||(rows[0]&&rows[0].id);
       if(pid){await toggleLike(pid);const lk=await sel("sp_likes?platform=eq."+P.id+"&post_id=eq."+pid+"&select=handle");
         out.liked=lk.some(x=>x.handle===h);
         await addComment(pid,"تعليق اختبار");
@@ -341,12 +444,44 @@ window.__selfTest=async function(){
     out.domPosts=document.querySelectorAll(".post,.tile,.story,.bubble").length;
     out.about=!!document.body.innerText.includes("عن عامر كريم");
     out.jsonld=!!document.querySelector('script[type="application/ld+json"]');
-    out.ok=!!(out.auth&&out.posted&&out.domPosts>0&&out.about&&out.jsonld);
+    location.hash="docs"; render(); out.docs=!!document.querySelector(".doc");
+    location.hash=""; render();
+    out.ok=!!(out.auth&&out.posted&&out.domPosts>0&&out.about&&out.jsonld&&out.docs);
   }catch(e){out.error=String(e)}
   return out;
 };
 
-document.addEventListener("DOMContentLoaded",()=>{render();if(ME)load().then(render)});
+window.__edgeTest=async function(){
+  const t=[];
+  const rec=(name,got,want)=>{t.push({case:name,ok:String(got)===String(want),got:got,want:want})};
+  rec("handle فاضي",vHandle("").ok,false);
+  rec("handle قصير",vHandle("ab").ok,false);
+  rec("handle طويل",vHandle("abcdefghijklmnopqrstuvwxyz").ok,false);
+  rec("handle رموز",vHandle("a b!").ok,false);
+  rec("handle عربي",vHandle("عامر").ok,false);
+  rec("handle صح",vHandle("amer_1").ok,true);
+  rec("pass قصير",vPass("123").ok,false);
+  rec("pass طويل",vPass("x".repeat(80)).ok,false);
+  rec("pass صح",vPass("1234").ok,true);
+  rec("اسم ظاهر طويل",vName("x".repeat(60)).ok,false);
+  rec("بوست فاضي",vBody("   ","post").ok,false);
+  rec("بوست طويل",vBody("x".repeat(700),"post").ok,false);
+  rec("بوست سبام",vBody("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","post").ok,false);
+  rec("بوست صح",vBody("كلام عادي","post").ok,true);
+  rec("تعليق طويل",vBody("x".repeat(400),"comment").ok,false);
+  rec("رسالة طويل",vBody("x".repeat(1200),"msg").ok,false);
+  const old=window.fetch;
+  window.fetch=()=>Promise.reject(new Error("offline"));
+  let netMsg="";
+  try{ await sel("sp_posts?select=*&limit=1") }catch(e){ netMsg=e.net?"net":"" }
+  const r=await createPost("اختبار انقطاع");
+  window.fetch=old;
+  rec("انقطاع شبكة: رسالة",r.ok===false&&!!r.msg,true);
+  rec("انقطاع شبكة: معروف",netMsg,"net");
+  return {platform:P.id,cases:t,allOk:t.every(x=>x.ok),failed:t.filter(x=>!x.ok).length};
+};
+
+document.addEventListener("DOMContentLoaded",()=>{render();if(ME)load().then(render);window.addEventListener("hashchange",render)});
 </script>
 </body>
 </html>

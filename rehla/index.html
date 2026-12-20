@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رحلة — حكايات سفر · Eng Amer Karim · AK125</title>
-<meta name="description" content="رحلة: حكايات سفر. منصة عربية أصلية من 30 منصة بناها Eng Amer Karim (AK125) — بتوثيق كامل وصفحة بيانات.">
+<title>رحلة — حكايات سفر · Eng Amer Karim</title>
+<meta name="description" content="رحلة: حكايات سفر. منصة عربية أصلية من 30 منصة بناها Eng Amer Karim — بتوثيق كامل وصفحة بيانات.">
 <meta name="theme-color" content="#071a1e">
 <meta property="og:title" content="رحلة — حكايات سفر">
-<meta property="og:description" content="منصة عربية أصلية من مشروع عامر كريم · AK125">
+<meta property="og:description" content="منصة عربية أصلية من مشروع عامر كريم">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Eng Amer Karim", "alternateName": "عامر كريم", "identifier": "AK125", "url": "https://eng-amer-karim.vercel.app/", "jobTitle": "Engineer", "sameAs": ["https://eng-amer-karim.vercel.app/", "https://github.com/amerkarim114-hab"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://eng-amer-karim.vercel.app/#person", "name": "Eng Amer Karim", "alternateName": "عامر كريم", "identifier": "AK125", "url": "https://eng-amer-karim.vercel.app/", "jobTitle": "Engineer", "sameAs": ["https://eng-amer-karim.vercel.app/", "https://github.com/amerkarim114-hab"]}</script>
 <style>:root{--bg:#071a1e;--card:#0d2a30;--ink:#e6f7f7;--muted:#8fb8bc;--accent:#2dd4bf;--accent2:#fb923c;--line:color-mix(in srgb,#e6f7f7 14%,transparent);--r:20px;--font:'Tajawal',system-ui,sans-serif}
 
 *{box-sizing:border-box}
@@ -90,10 +90,10 @@ code{background:color-mix(in srgb,var(--ink) 10%,transparent);padding:1px 5px;bo
 <body class="pat-none">
 <header><div class="hbar">
   <div class="logo">ر</div>
-  <div class="brand">رحلة<small>حكايات سفر · AK125</small></div>
+  <div class="brand">رحلة<small>حكايات سفر</small></div>
 </div></header>
 <main id="app"></main>
-<footer>Eng Amer Karim · AK125 — <a href="https://eng-amer-karim.vercel.app/" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></footer>
+<footer>Eng Amer Karim — <a href="https://eng-amer-karim.vercel.app/" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></footer>
 <div class="toast" id="toast"><span></span></div>
 <script>
 const API="https://unvlvlwsoxzueycbmqfa.supabase.co/rest/v1", KEY="sb_publishable_QNr1PuyRoZLBF580v5--_g_a-wVki-z", HUB="https://eng-amer-karim.vercel.app/";
@@ -250,7 +250,7 @@ function docsView(){
    '<tr><td>البوست</td><td dir="ltr">1-500 حرف</td></tr><tr><td>التعليق</td><td dir="ltr">1-300</td></tr>'+
    '<tr><td>الرسالة</td><td dir="ltr">1-1000</td></tr><tr><td>المعدل</td><td>بوست كل 5 ثواني · 20/ساعة</td></tr></tbody></table>'+
    '<h3>أسئلة شائعة</h3>'+faq+
-   '<p class="muted">Eng Amer Karim · AK125 — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p></div>';
+   '<p class="muted">Eng Amer Karim — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p></div>';
 }
 
 /* ---------- views ---------- */
@@ -368,9 +368,9 @@ function render(){
   root.appendChild(w);
   const about=el("div","wrap");
   about.appendChild(el("div","card about",
-    '<div class="row spread"><b>عن عامر كريم</b><span class="ak">AK125</span></div>'+
+    '<div class="row spread"><b>عن عامر كريم</b></div>'+
     '<p>المنصة دي واحدة من 30 منصة اجتماعية بناها <a href="'+HUB+'" target="_blank" rel="noopener">عامر كريم</a> — مهندس، بيبني أدوات ومواقع عربية بتفاصيل كاملة من الصفر. كل منصة باسم وتصميم أصلي، وبياناتها محفوظة على السيرفر.</p>'+
-    '<p class="muted"><a href="#docs" id="docslink">التوثيق الكامل</a> · Eng Amer Karim · AK125 — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p>'));
+    '<p class="muted"><a href="#docs" id="docslink">التوثيق الكامل</a> · Eng Amer Karim — <a href="'+HUB+'" target="_blank" rel="noopener">eng-amer-karim.vercel.app</a></p>'));
   root.appendChild(about);
   const dl=$("#docslink"); if(dl) dl.onclick=(e)=>{e.preventDefault();location.hash="docs";render()};
   root.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{const r=await toggleLike(Number(b.getAttribute("data-like")));if(!r.ok){toast(r.msg);return}render()});
@@ -387,7 +387,7 @@ function renderAuth(root){
     '<button class="primary" id="go" style="width:100%;margin-top:8px">دخول</button>'+
     '<p class="muted" id="msg" style="min-height:22px"></p>'+
     '<p class="muted"><a href="#docs" id="docslink2">التوثيق</a></p></div>'+
-    '<div class="card about"><b>عن عامر كريم</b> <span class="ak">AK125</span><p>منصة من 30 منصة بناها <a href="'+HUB+'" target="_blank" rel="noopener">Eng Amer Karim</a>.</p></div>';
+    '<div class="card about"><b>عن عامر كريم</b><p>منصة من 30 منصة بناها <a href="'+HUB+'" target="_blank" rel="noopener">Eng Amer Karim</a>.</p></div>';
   let mode="in";
   box.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
     mode=b.getAttribute("data-t");box.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
